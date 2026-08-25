@@ -1,178 +1,193 @@
 # Concrete Compressive Strength Prediction
 
-A machine learning project exploring neural network-based surrogate modeling for predicting concrete compressive strength based on mix composition and age.
+A machine-learning project using neural-network regression to predict concrete compressive strength from mix composition and curing age, followed by constrained optimisation to identify high-strength candidate mixes.
+
+---
 
 ## Project Overview
 
-This project demonstrates the application of feedforward neural networks to model the complex, nonlinear relationships between concrete mix components and compressive strength. The goal was to build a predictive model that could optimize concrete compositions for maximum strength while maintaining practical engineering constraints.
+The project uses a dataset of 1,030 concrete samples with eight input variables describing mix composition and curing age.
 
-## What I Learned
+A feedforward neural network was trained to model the nonlinear relationship between these inputs and measured compressive strength. The resulting surrogate model was then combined with constrained optimisation to search for high-strength concrete compositions within defined engineering bounds.
 
-Through this project, I developed skills in:
-
-- **Neural Network Architecture**: Designing and tuning multilayer perceptrons for regression tasks
-- **Hyperparameter Optimization**: Systematic exploration of activation functions, optimizers, learning rates, and regularization
-- **Constrained Optimization**: Using differential evolution algorithms with practical engineering constraints
-- **Data-Driven Materials Science**: Bridging machine learning with domain knowledge in concrete engineering
-- **Model Validation**: Implementing proper train/test splits, residual analysis, and overfitting detection
-
-## Technical Stack
-
-- **Python 3.x**
-- **scikit-learn**: MLPRegressor, StandardScaler, model evaluation
-- **pandas & numpy**: Data manipulation and numerical computing
-- **matplotlib**: Visualization of results and model performance
-- **scipy**: Optimization algorithms (differential_evolution)
+---
 
 ## Dataset
 
-The dataset contains 1,030 observations of concrete compressive strength measurements with 8 input features:
+The dataset contains 1,030 observations with the following input features:
 
 - Cement (kg/m³)
-- Blast Furnace Slag (kg/m³)
-- Fly Ash (kg/m³)
+- Blast furnace slag (kg/m³)
+- Fly ash (kg/m³)
 - Water (kg/m³)
 - Superplasticizer (kg/m³)
-- Coarse Aggregate (kg/m³)
-- Fine Aggregate (kg/m³)
+- Coarse aggregate (kg/m³)
+- Fine aggregate (kg/m³)
 - Age (days)
 
-**Target Variable**: Concrete Compressive Strength (MPa)
+**Target variable:** Concrete compressive strength (MPa)
 
-**Data Source**: Prof. I-Cheng Yeh, Chung-Hua University  
-**Citation**: Yeh, I-Cheng (1998). "Modeling of strength of high performance concrete using artificial neural networks," *Cement and Concrete Research*, Vol. 28, No. 12, pp. 1797-1808.
+**Source:** I-Cheng Yeh, Chung-Hua University
 
-## Key Results
+Yeh, I.-C. (1998). *Modeling of strength of high-performance concrete using artificial neural networks*. Cement and Concrete Research, 28(12), 1797–1808.
 
-### Model Performance
+---
 
-The optimized neural network achieved:
-- **MAE**: 3.45 MPa
-- **RMSE**: 5.06 MPa
-- **R² Score**: 0.90
+## Methodology
 
-These results demonstrate strong predictive accuracy with good generalization to unseen data.
+### 1. Data Preparation
 
-### Optimal Concrete Mix
+The input variables were separated from the compressive-strength target and standardised before model training.
 
-Using constrained optimization, the model identified an optimal composition yielding **90.9 MPa** compressive strength:
+The dataset was divided into training and test sets so model performance could be evaluated on unseen data.
+
+### 2. Neural-Network Regression
+
+The final model used scikit-learn's `MLPRegressor` with:
+
+- Hidden layers: 96, 64 and 32 neurons
+- Activation: ReLU
+- Optimiser: Adam
+- Batch size: 16
+- Early stopping
+- L2 regularisation
+
+The architecture was selected after exploring different network configurations and training parameters.
+
+### 3. Model Evaluation
+
+Performance was evaluated using:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- R² score
+- Train/test comparison
+- Residual analysis
+
+### 4. Constrained Mix Optimisation
+
+The trained neural network was used as a surrogate model inside a differential-evolution optimisation algorithm.
+
+The search was constrained using practical mix-design limits, including:
+
+- Total binder: 300–500 kg/m³
+- Water-to-binder ratio: 0.32–0.55
+- Fine aggregate ratio: 0.35–0.45
+- Individual variables bounded within the 5th–95th percentile range of the training data
+
+---
+
+## Results
+
+### Predictive Performance
+
+The final model achieved:
+
+| Metric | Result |
+|---|---:|
+| MAE | 3.45 MPa |
+| RMSE | 5.06 MPa |
+| Test R² | 0.90 |
+| Training R² | 0.98 |
+
+The model captured most of the variation in compressive strength while maintaining reasonable performance on unseen test data.
+
+### Candidate High-Strength Mix
+
+The constrained optimisation identified a candidate mix with a predicted compressive strength of approximately **90.9 MPa**.
 
 | Component | Amount |
-|-----------|--------|
+|---|---:|
 | Cement | 227.2 kg/m³ |
-| Blast Furnace Slag | 236.0 kg/m³ |
-| Fly Ash | 5.7 kg/m³ |
+| Blast furnace slag | 236.0 kg/m³ |
+| Fly ash | 5.7 kg/m³ |
 | Water | 156.1 kg/m³ |
 | Superplasticizer | 9.7 kg/m³ |
-| Coarse Aggregate | 1103.6 kg/m³ |
-| Fine Aggregate | 831.3 kg/m³ |
-| Curing Age | 99 days |
+| Coarse aggregate | 1103.6 kg/m³ |
+| Fine aggregate | 831.3 kg/m³ |
+| Curing age | 99 days |
 
-**Mix Parameters**:
+Additional mix parameters:
+
 - Water-to-binder ratio: 0.333
 - Total binder content: 468.3 kg/m³
 - Fine aggregate ratio: 0.430
 
+This result should be interpreted as a model-predicted candidate within the optimisation constraints rather than an experimentally validated optimum.
+
+---
+
+## Technologies
+
+- Python
+- pandas
+- NumPy
+- scikit-learn
+- SciPy
+- Matplotlib
+- Jupyter Notebook
+
+---
+
 ## Project Structure
 
-```
-concrete-strength-prediction/
-│
-├── data/
-│   └── Concrete_Data.csv          # Dataset
-│
-├── notebooks/
-│   └── concrete_strength_model.ipynb   # Main analysis notebook
-│
-├── results/
-│   └── (generated plots and outputs)
-│
-├── docs/
-│   └── ANALYSIS.md                # Detailed analysis documentation
-│
-├── requirements.txt               # Python dependencies
-└── README.md                      # This file
-```
+    concrete-strength-prediction/
+    ├── data/
+    │   ├── Concrete_Data.csv
+    │   └── README.md
+    ├── notebooks/
+    │   └── concrete_strength_model.ipynb
+    ├── docs/
+    │   ├── ANALYSIS.md
+    │   └── USAGE.md
+    ├── requirements.txt
+    └── README.md
 
-## Getting Started
+---
 
-### Installation
+## Running the Project
 
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/concrete-strength-prediction.git
-cd concrete-strength-prediction
-```
+Clone the repository:
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+    git clone https://github.com/DadoCode/concrete-strength-prediction.git
+    cd concrete-strength-prediction
 
-3. Launch Jupyter Notebook:
-```bash
-jupyter notebook notebooks/concrete_strength_model.ipynb
-```
+Install the dependencies:
 
-## Methodology
+    pip install -r requirements.txt
 
-### 1. Model Selection
-After comparing linear regression with neural networks on complex nonlinear data, I selected a feedforward neural network (MLPRegressor) due to its ability to capture the complex interactions between concrete components.
+Launch the notebook:
 
-### 2. Initial Model Architecture
-- **Layers**: [200, 150] neurons
-- **Activation**: Logistic sigmoid
-- **Optimizer**: SGD with momentum
-- **Regularization**: L2 (alpha=0.1)
+    jupyter notebook notebooks/concrete_strength_model.ipynb
 
-### 3. Optimization Strategy
-Through systematic hyperparameter tuning, I developed an improved model:
-- **Layers**: [96, 64, 32] neurons (pyramidal structure)
-- **Activation**: ReLU
-- **Optimizer**: Adam
-- **Batch size**: 16
-- **Early stopping**: Enabled with validation split
+---
 
-### 4. Mix Optimization
-Used differential evolution algorithm with constraints:
-- Total binder: 300-500 kg/m³
-- Water-to-binder ratio: 0.32-0.55
-- Fine aggregate ratio: 0.35-0.45
-- Search space bounded by 5th-95th percentiles of training data
+## Key Skills Demonstrated
 
-## Key Insights
+- Regression modelling
+- Neural-network design and tuning
+- Model validation
+- Feature scaling and preprocessing
+- Constrained optimisation
+- Numerical analysis
+- Engineering interpretation of machine-learning results
 
-1. **Component Interactions**: The relationship between cement and water content is strongly nonlinear, with optimal strength achieved at high cement and low water content.
+---
 
-2. **Supplementary Materials**: Blast furnace slag contributes significantly to long-term strength development, supporting the use of supplementary cementitious materials.
+## Limitations and Future Work
 
-3. **Curing Time**: The model identified ~100 days as optimal curing age, aligning with literature showing continued strength gain beyond the standard 28-day mark.
+The optimisation is based on predictions from the trained surrogate model rather than experimental validation.
 
-4. **Model Generalization**: Small gap between training (R²=0.98) and test (R²=0.90) performance indicates good generalization without overfitting.
+Potential extensions include:
 
-## Future Improvements
+- Comparing the neural network with Random Forest and Gradient Boosting models
+- Adding cross-validation for more robust model selection
+- Engineering additional mix-ratio features
+- Extending the optimisation to include cost and environmental impact
+- Experimentally validating predicted high-strength mixes
 
-- Implement ensemble methods (Random Forest, Gradient Boosting)
-- Add cross-validation for more robust hyperparameter selection
-- Explore feature engineering (ratios, interactions)
-- Develop interactive visualization dashboard
-- Extend to multi-objective optimization (strength + cost + environmental impact)
+---
 
-## References
+## Reference
 
-### Dataset
-- Yeh, I-Cheng (1998). "Modeling of strength of high performance concrete using artificial neural networks," *Cement and Concrete Research*, Vol. 28, No. 12, pp. 1797-1808.
-
-### Key Literature
-- Zhe et al. (2022). "Endowing Strength to Calcium Silicate Hydrate (C-S-H) Powder by Cold-Fusion"
-- Dastgerdi et al. (2019). "Fracture properties and brittleness of self-compacting concrete"
-- Ramachandran et al. (2003). *Concrete admixtures handbook*
-- Neville, A. M. (1995). *Properties of Concrete* (4th ed.)
-
-## License
-
-This project is available under the MIT License. The dataset is used with attribution to Prof. I-Cheng Yeh as specified in the original publication.
-
-## Acknowledgments
-
-Dataset provided by Prof. I-Cheng Yeh, Department of Information Management, Chung-Hua University, Taiwan.
+Yeh, I.-C. (1998). *Modeling of strength of high-performance concrete using artificial neural networks*. Cement and Concrete Research, 28(12), 1797–1808.
