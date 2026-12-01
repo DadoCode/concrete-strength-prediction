@@ -35,6 +35,18 @@ Yeh, I.-C. (1998). *Modeling of strength of high-performance concrete using arti
 
 ## Methodology
 
+### Pipeline at a glance
+
+```mermaid
+flowchart LR
+    A["1,030 samples<br/>8 inputs"] --> B["Standardise and<br/>train/test split"]
+    B --> C["Neural-network regressor<br/>96-64-32, early stopping"]
+    C --> D["Evaluate: MAE, RMSE, R2<br/>and residuals"]
+    D --> E["Use as surrogate model"]
+    E --> F["Constrained optimisation<br/>(differential evolution)"]
+    F --> G["Candidate high-strength mix<br/>(model-predicted)"]
+```
+
 ### 1. Data Preparation
 
 The input variables were separated from the compressive-strength target and standardised before model training.
@@ -114,6 +126,26 @@ Additional mix parameters:
 - Fine aggregate ratio: 0.430
 
 This result should be interpreted as a model-predicted candidate within the optimisation constraints rather than an experimentally validated optimum.
+
+---
+
+### Figures
+
+**Predicted against measured strength on unseen test data.** Points close to the dashed line are accurate predictions.
+
+![Predicted against actual strength](images/plot_05.png)
+
+**Prediction errors.** Residuals are centred on zero, with a small number of larger misses in either direction.
+
+![Residual distribution](images/plot_07.png)
+
+**Training loss.** The loss falls steeply and then flattens, and early stopping ends training.
+
+![Training loss curve](images/plot_06.png)
+
+**Strength response surface.** Predicted strength against cement and water content, with the other components held at their mean values (left) and at the optimised mix (right).
+
+![Strength response surfaces](images/plot_08.png)
 
 ---
 
